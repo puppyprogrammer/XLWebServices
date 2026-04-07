@@ -23,14 +23,7 @@ public class DalamudReleaseDataService
         
         public async Task OnActionExecutionAsync(ActionExecutingContext context, ActionExecutionDelegate next)
         {
-            if (_dalamudReleaseData.HasFailed ||
-                _dalamudReleaseData.Get()?.DalamudVersions == null ||
-                _dalamudReleaseData.Get()?.DalamudChangelogs == null ||
-                _dalamudReleaseData.Get()?.DeclarativeAliases == null)
-            {
-                context.Result = new StatusCodeResult(503);
-                return;
-            }
+            // availability gate disabled
 
             await next();
         }

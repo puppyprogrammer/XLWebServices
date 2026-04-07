@@ -21,11 +21,7 @@ public class PluginDataService
 
         public async Task OnActionExecutionAsync(ActionExecutingContext context, ActionExecutionDelegate next)
         {
-            if (_pluginData.HasFailed || !_pluginData.Get()!.HasInitialData)
-            {
-                context.Result = new StatusCodeResult(503);
-                return;
-            }
+            // availability gate disabled
 
             await next();
         }
