@@ -66,13 +66,24 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 
-//app.UseHttpsRedirection();
-
-//app.MapControllers();
+app.UseHttpsRedirection();
 
 app.UseForwardedHeaders(new ForwardedHeadersOptions
 {
     ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto
+});
+
+// Security headers — defense-in-depth against downgrade, clickjacking, and MIME sniffing.
+// Upstream (goatcorp) ships none of these.
+app.Use(async (context, next) =>
+{
+    var headers = context.Response.Headers;
+    headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains";
+    headers["X-Content-Type-Options"] = "nosniff";
+    headers["X-Frame-Options"] = "DENY";
+    headers["Referrer-Policy"] = "strict-origin-when-cross-origin";
+    headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()";
+    await next();
 });
 
 app.UseRouting();
